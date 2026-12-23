@@ -1,0 +1,45 @@
+{
+  "name": "AutoQA nightly run + alerts",
+  "nodes": [
+    {
+      "parameters": {"rule": {"interval": [{"field": "cronExpression", "expression": "0 2 * * *"}]}},
+      "name": "Every night at 2am", "type": "n8n-nodes-base.scheduleTrigger", "typeVersion": 1.2, "position": [0, 0]
+    },
+    {
+      "parameters": {"command": "cd /path/to/autoqa-agent && AUTOQA_WEBHOOK_URL=http://localhost:5678/webhook/autoqa python -m autoqa run demo_app --offline"},
+      "name": "Run AutoQA", "type": "n8n-nodes-base.executeCommand", "typeVersion": 1, "position": [220, 0]
+    },
+    {
+      "parameters": {"httpMethod": "POST", "path": "autoqa", "options": {}},
+      "name": "AutoQA finished (webhook)", "type": "n8n-nodes-base.webhook", "typeVersion": 2, "position": [0, 220],
+      "webhookId": "autoqa"
+    },
+    {
+      "parameters": {
+        "conditions": {"options": {"caseSensitive": true, "typeValidation": "loose"}, "combinator": "and",
+          "conditions": [{"leftValue": "={{ $json.body.summary.bugs_after_fix }}", "rightValue": 0,
+                          "operator": {"type": "number", "operation": "gt"}}]}, "options": {}},
+      "name": "Bugs left after fixing?", "type": "n8n-nodes-base.if", "typeVersion": 2, "position": [220, 220]
+    },
+    {
+      "parameters": {"resource": "message", "operation": "post", "select": "channel",
+        "channelId": {"__rl": true, "value": "#qa-alerts", "mode": "name"},
+        "text": "=:rotating_light: {{ $json.body.text }} Needs a human: {{ $json.body.summary.not_fixed }} bug(s). Report: {{ $json.body.report }}",
+        "otherOptions": {}},
+      "name": "Alert the team", "type": "n8n-nodes-base.slack", "typeVersion": 2.2, "position": [460, 140]
+    },
+    {
+      "parameters": {"resource": "message", "operation": "post", "select": "channel",
+        "channelId": {"__rl": true, "value": "#qa-alerts", "mode": "name"},
+        "text": "=:white_check_mark: {{ $json.body.text }}", "otherOptions": {}},
+      "name": "All clear", "type": "n8n-nodes-base.slack", "typeVersion": 2.2, "position": [460, 300]
+    }
+  ],
+  "connections": {
+    "Every night at 2am": {"main": [[{"node": "Run AutoQA", "type": "main", "index": 0}]]},
+    "AutoQA finished (webhook)": {"main": [[{"node": "Bugs left after fixing?", "type": "main", "index": 0}]]},
+    "Bugs left after fixing?": {"main": [[{"node": "Alert the team", "type": "main", "index": 0}],
+                                         [{"node": "All clear", "type": "main", "index": 0}]]}
+  },
+  "settings": {}
+}

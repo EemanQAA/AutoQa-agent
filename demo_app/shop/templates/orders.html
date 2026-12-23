@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block body %}
+<h1>Your orders</h1><p>Page {{ page }}. No orders yet.</p>
+<form method="get" action="/orders"><label>Go to page <input type="number" name="page" min="1"></label><button type="submit">Go</button></form>
+{% endblock %}

@@ -1,0 +1,5 @@
+name = "TechMart Lite (single-page app)"
+start = "python -m spa.app --port {port}"
+env = { SPA_LOG_FILE = "{log_file}" }
+test = "python -m pytest -q -p no:cacheprovider"
+source_dirs = ["spa"]

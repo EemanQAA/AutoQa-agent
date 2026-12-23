@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% block body %}
+<h1>Cart</h1>{% for i in items %}<div class="card">{{ i.product.name }} × {{ i.qty }}</div>{% else %}<p>Your cart is empty.</p>{% endfor %}
+<a href="/checkout">Go to checkout</a>{% endblock %}

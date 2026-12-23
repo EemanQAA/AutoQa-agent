@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.env
+autoqa_runs/
+logs/
+.autoqa/
+.pytest_cache/
+autoqa_keys.py
+.env.txt

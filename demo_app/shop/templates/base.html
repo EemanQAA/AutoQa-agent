@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>{% block title %}TechMart{% endblock %}</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#222}
+nav a{margin-right:14px} .card{border:1px solid #ddd;border-radius:8px;padding:12px;margin:8px 0}
+input,button{padding:6px 10px;margin:4px 0} .err{color:#b00}
+</style></head><body>
+<nav><a href="/">Home</a><a href="/search">Search</a><a href="/cart">Cart</a><a href="/checkout">Checkout</a><a href="/orders">Orders</a><a href="/profile">Profile</a><a href="/login">Login</a></nav>
+<hr>{% block body %}{% endblock %}</body></html>

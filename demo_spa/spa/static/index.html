@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TechMart Lite</title>
+<style>body{font-family:system-ui,sans-serif;max-width:720px;margin:24px auto;padding:0 16px}
+nav button{margin-right:8px}.view{display:none;margin-top:16px}.view.on{display:block}
+input{display:block;margin:6px 0;padding:6px}.msg{margin-top:8px}.err{color:#b00}
+.g-recaptcha{width:300px;height:74px;border:1px solid #ccc;background:#f9f9f9;line-height:74px;text-align:center}</style>
+</head><body>
+<h1 id="title">TechMart Lite</h1>
+<nav><button data-view="search">Search</button><button data-view="signup">Sign up</button>
+<button data-view="account">My account</button><button data-view="contact">Contact us</button></nav>
+
+<div class="view on" id="view-home"><p>Welcome to TechMart Lite. Use the buttons above.</p></div>
+
+<div class="view" id="view-search"><h2>Search</h2>
+  <input id="q" placeholder="Search products"><button id="search-go">Search</button><div class="msg" id="search-out"></div></div>
+
+<div class="view" id="view-signup"><h2>Create an account</h2>
+  <input id="email" placeholder="Email"><input id="age" placeholder="Age">
+  <button id="signup-go">Create account</button><div class="msg" id="signup-out"></div></div>
+
+<div class="view" id="view-account"><h2>My account</h2>
+  <div id="login-box">
+    <form id="login-form"><input name="email" placeholder="Email"><input name="password" type="password" placeholder="Password">
+      <button type="submit">Log in</button></form><div class="msg" id="login-out"></div></div>
+  <div id="address-box" style="display:none"><p id="hello"></p>
+    <input id="address" placeholder="Address, City"><button id="address-go">Save address</button>
+    <div class="msg" id="address-out"></div></div></div>
+
+<div class="view" id="view-contact"><h2>Contact us</h2>
+  <input id="message" placeholder="Your message"><div class="g-recaptcha" data-sitekey="demo">I'm not a robot</div>
+  <button id="contact-go">Send</button></div>
+
+<script>
+const $ = id => document.getElementById(id);
+function show(v){ document.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.id === 'view-' + v));
+  if (v === 'account') refreshAccount(); }
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => show(b.dataset.view));
+async function call(url, opts, out){
+  const r = await fetch(url, opts); const j = await r.json().catch(() => ({}));
+  $(out).className = 'msg' + (r.ok ? '' : ' err');
+  $(out).textContent = r.ok ? (j.message || JSON.stringify(j)) : 'Something went wrong (' + (j.request_id || r.status) + ')';
+  return r.ok ? j : null;
+}
+const post = body => ({method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+$('search-go').onclick = () => call('/api/search?q=' + encodeURIComponent($('q').value), {}, 'search-out');
+$('signup-go').onclick = () => call('/api/signup', post({email: $('email').value, age: $('age').value}), 'signup-out');
+$('address-go').onclick = () => call('/api/address', post({address: $('address').value}), 'address-out');
+$('contact-go').onclick = () => call('/api/contact', post({message: $('message').value}), 'search-out');
+$('login-form').onsubmit = async e => { e.preventDefault(); const f = e.target;
+  const j = await call('/api/login', post({email: f.email.value, password: f.password.value}), 'login-out');
+  if (j) refreshAccount(); };
+async function refreshAccount(){ const me = await (await fetch('/api/me')).json();
+  $('login-box').style.display = me.user ? 'none' : 'block'; $('address-box').style.display = me.user ? 'block' : 'none';
+  $('hello').textContent = me.user ? 'Signed in as ' + me.user : ''; }
+</script></body></html>

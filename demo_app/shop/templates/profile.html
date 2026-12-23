@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block body %}
+<h1>Your profile</h1>
+<form method="post" action="/profile">
+  <label>Full name <input type="text" name="full_name" required></label><br>
+  <label>Display name <input type="text" name="display_name" required></label><br>
+  <label>Age <input type="number" name="age" min="13" max="120" required></label><br>
+  <label>Mobile <input type="tel" name="phone" placeholder="03XX-XXXXXXX" required></label><br>
+  <button type="submit">Save</button>
+</form>{% endblock %}

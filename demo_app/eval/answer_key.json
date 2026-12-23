@@ -1,0 +1,25 @@
+{
+  "note": "Answer key for evaluation only. AutoQA's agents never read this folder.",
+  "bugs": [
+    {"n": 1,  "function": "get_product",         "reachable": true,  "trigger": "open /product/4 (also shows the wrong product for ids 1-3)", "crash": "IndexError"},
+    {"n": 2,  "function": "search_products",     "reachable": true,  "trigger": "search for ( or [", "crash": "re.error"},
+    {"n": 3,  "function": "convert_price",       "reachable": true,  "trigger": "currency 'abc' on a product page", "crash": "KeyError"},
+    {"n": 4,  "function": "parse_page",          "reachable": true,  "trigger": "orders page 'abc' or empty", "crash": "ValueError"},
+    {"n": 5,  "function": "parse_quantity",      "reachable": true,  "trigger": "quantity 'abc' or empty", "crash": "ValueError"},
+    {"n": 6,  "function": "cart_summary",        "reachable": true,  "trigger": "checkout with an empty cart", "crash": "ZeroDivisionError"},
+    {"n": 7,  "function": "apply_coupon",        "reachable": true,  "trigger": "empty coupon with items in the cart", "crash": "AttributeError"},
+    {"n": 8,  "function": "shipping_cost",       "reachable": true,  "trigger": "unknown city", "crash": "KeyError"},
+    {"n": 9,  "function": "parse_delivery_date", "reachable": true,  "trigger": "empty or badly formatted date", "crash": "ValueError"},
+    {"n": 10, "function": "gift_card_value",     "reachable": true,  "trigger": "unknown gift card code", "crash": "KeyError"},
+    {"n": 11, "function": "email_domain",        "reachable": true,  "trigger": "email without @", "crash": "IndexError"},
+    {"n": 12, "function": "split_full_name",     "reachable": true,  "trigger": "full name with one word or three words", "crash": "ValueError"},
+    {"n": 13, "function": "initials",            "reachable": true,  "trigger": "empty display name or double space", "crash": "IndexError"},
+    {"n": 14, "function": "parse_age",           "reachable": true,  "trigger": "age 'abc' or empty", "crash": "ValueError"},
+    {"n": 15, "function": "normalize_phone",     "reachable": true,  "trigger": "empty phone", "crash": "IndexError"},
+    {"n": 16, "function": "star_rating",         "reachable": true,  "trigger": "rating 999 or 'abc' (0 silently gives 5 stars)", "crash": "IndexError"},
+    {"n": 17, "function": "review_headline",     "reachable": true,  "trigger": "empty review text", "crash": "IndexError"},
+    {"n": 18, "function": "average_rating",      "reachable": false, "trigger": "GET /api/rating-summary?product_id=4 (not linked)", "crash": "ZeroDivisionError"},
+    {"n": 19, "function": "format_order_note",   "reachable": false, "trigger": "POST /api/order-note with no note (not linked)", "crash": "AttributeError"},
+    {"n": 20, "function": "parse_page_size",     "reachable": false, "trigger": "GET /api/products without size (not linked)", "crash": "TypeError"}
+  ]
+}

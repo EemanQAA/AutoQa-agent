@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AutoQA</title>
+<style>
+:root{--bg:#0b0e14;--panel:#121722;--panel2:#171d29;--line:#1f2531;--line2:#2a3142;--ink:#e6e8ee;--ink2:#c9cfdb;--quiet:#8b93a7;--dim:#6f7891;
+  --green:#5be08a;--red:#ff7b7b;--amber:#ffcb6b;--blue:#7fb0ff;--cyan:#56c8e0;--purple:#c792ea;--accent:#3f7fff}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,sans-serif;display:flex;flex-direction:column}
+button{font:inherit;cursor:pointer}a{color:var(--blue)}
+/* header */
+header{display:flex;align-items:center;gap:16px;padding:12px 22px;border-bottom:1px solid var(--line)}
+.brand{font-size:19px;font-weight:800;letter-spacing:.01em}.brand span{color:var(--green)}
+.tag{color:var(--quiet);font-size:12px}
+.status{margin-left:auto;display:flex;gap:8px;align-items:center}
+.pill{padding:5px 12px;border-radius:99px;font-size:12px;font-weight:700;background:#1d2a44;color:var(--blue);text-transform:uppercase;letter-spacing:.04em}
+.pill.run{background:#3a2f12;color:var(--amber)}.pill.done{background:#12391f;color:var(--green)}.pill.fail{background:#3d1717;color:var(--red)}
+.think{display:none;padding:5px 12px;border-radius:99px;font-size:12px;background:#2a1f3d;color:var(--purple);font-weight:600}
+.think i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--purple);margin-right:7px;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.25}}
+/* tabs */
+nav.tabs{display:flex;gap:4px;padding:0 22px;border-bottom:1px solid var(--line);background:#0d1118}
+nav.tabs button{background:none;border:0;color:var(--quiet);padding:12px 16px;border-bottom:2px solid transparent;font-weight:600;font-size:14px}
+nav.tabs button.on{color:var(--ink);border-color:var(--green)}
+nav.tabs button b{display:inline-block;min-width:20px;height:20px;line-height:20px;border-radius:99px;background:var(--line2);color:var(--ink2);font-size:11px;margin-right:7px;text-align:center}
+nav.tabs button.on b{background:var(--green);color:#08130c}
+.badge{display:none;margin-left:6px;background:var(--line2);color:var(--ink);border-radius:99px;font-size:11px;padding:0 6px}
+/* phase stepper */
+.stepper{display:flex;gap:0;padding:12px 22px;border-bottom:1px solid var(--line);overflow-x:auto}
+.step{display:flex;align-items:center;gap:8px;color:var(--dim);font-size:13px;font-weight:600;white-space:nowrap}
+.step .dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--line2);display:grid;place-items:center;font-size:11px}
+.step.done{color:var(--quiet)}.step.done .dot{background:var(--line2);border-color:var(--line2);color:var(--ink2)}
+.step.now{color:var(--ink)}.step.now .dot{border-color:var(--amber);color:var(--amber);animation:pulse 1.4s infinite}
+.stepper .bar{width:34px;height:2px;background:var(--line2);margin:0 10px;align-self:center;flex:none}
+main{flex:1;min-height:0;overflow:hidden}
+.view{display:none;height:100%;overflow:auto}.view.on{display:block}
+/* start */
+.start{max-width:1100px;margin:0 auto;padding:24px 22px 40px}
+.start h1{font-size:22px;margin:0 0 4px}.lead{color:var(--quiet);margin:0 0 20px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card h2{font-size:15px;margin:0 0 4px;display:flex;align-items:center;gap:10px}
+.card h2 b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--line2);font-size:12px}
+.card p.help{color:var(--quiet);font-size:13px;margin:0 0 12px}
+.choice{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.opt{border:1px solid var(--line2);border-radius:10px;padding:12px;cursor:pointer;background:var(--panel2)}
+.opt.on{border-color:var(--green);box-shadow:0 0 0 1px var(--green) inset}
+.opt strong{display:block;font-size:14px}.opt span{color:var(--quiet);font-size:12px}
+input[type=text],select,textarea{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line2);border-radius:8px;padding:9px 11px;font:inherit}
+textarea{min-height:64px;resize:vertical}
+label.check{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--ink2);margin-top:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{background:var(--panel2);border:1px solid var(--line2);color:var(--ink2);border-radius:99px;padding:4px 10px;font-size:12px}
+.keys{font-size:13px;margin:10px 0;padding:10px;border-radius:8px;background:var(--bg);border:1px solid var(--line)}
+.ok{color:var(--green)}.bad{color:var(--red)}
+.btn{background:var(--panel2);color:var(--ink);border:1px solid var(--line2);border-radius:8px;padding:8px 14px;font-weight:600}
+.go{display:flex;align-items:center;gap:16px;margin-top:18px}
+.big{background:#2f8f52;color:#fff;border:0;border-radius:10px;padding:13px 30px;font-size:16px;font-weight:800}
+.big:disabled{background:var(--line2);cursor:default}
+#msg{color:var(--quiet)}
+/* live */
+.live{display:grid;grid-template-columns:minmax(300px,1fr) 1.35fr minmax(280px,.9fr);height:100%}
+.col{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}.col:last-child{border-right:0}
+.col h3{margin:0;padding:12px 16px;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--quiet);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.col h3 em{font-style:normal;text-transform:none;letter-spacing:0;color:var(--dim);font-weight:400;margin-left:auto}
+.browser{padding:14px}.frame{background:var(--panel);border:1px solid var(--line2);border-radius:10px;overflow:hidden}
+.frame .barr{display:flex;gap:6px;padding:8px 10px;background:var(--panel2);border-bottom:1px solid var(--line2)}.frame .barr i{width:10px;height:10px;border-radius:50%;background:#3a4256}
+.frame img{width:100%;display:block;min-height:190px;background:#fff}
+.now{font-size:12px;color:var(--ink2);margin-top:10px;min-height:36px}
+.cov{padding:0 14px 12px}.covl{display:flex;justify-content:space-between;font-size:12px;color:var(--quiet);margin-bottom:6px}
+.covbar{height:10px;background:#1b2130;border-radius:99px;overflow:hidden}.covbar div{height:100%;width:0;background:linear-gradient(90deg,#3f7fff,#5be08a);transition:width .6s}
+.mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 14px 14px}
+.mini div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px}.mini b{display:block;font-size:20px}.mini span{font-size:11px;color:var(--quiet)}
+.filters{display:flex;gap:6px;flex-wrap:wrap;padding:8px 14px;border-bottom:1px solid var(--line)}
+.filters button{background:var(--panel2);border:1px solid var(--line2);color:var(--quiet);border-radius:99px;padding:3px 10px;font-size:12px}
+.filters button.on{color:var(--ink);border-color:var(--ink2)}
+.feed{flex:1;overflow:auto;padding:6px 14px;font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}
+.ev{padding:4px 0;border-bottom:1px solid #141925;white-space:pre-wrap;word-break:break-word}
+.ev .who{display:inline-block;width:82px;font-weight:700}
+.k-thought{color:var(--ink2);font-style:italic}.k-action{color:var(--quiet)}.k-observation{color:var(--dim)}
+.ev.badline .msg{color:var(--red)}
+.w-Explorer,.w-Planner,.w-Sweep{color:var(--cyan)}.w-Detective{color:var(--purple)}.w-FixAgent{color:var(--amber)}
+.w-Verifier{color:var(--green)}.w-Hunter{color:var(--blue)}.w-AutoQA{color:#fff}
+.hyp{margin:6px 14px;padding:8px 10px;border-radius:8px;background:var(--panel);border-left:3px solid var(--amber);font-size:12.5px}
+.hyp.rej{border-color:var(--red)}.hyp.conf{border-color:var(--green)}.hyp small{color:var(--quiet);display:block}
+.empty{color:var(--dim);padding:16px;font-size:13px}
+/* bugs */
+.kanban{display:grid;grid-template-columns:repeat(5,minmax(200px,1fr));gap:12px;padding:16px 22px;min-height:100%}
+.lane{background:#0f131c;border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;min-height:0}
+.lane h4{margin:0;padding:10px 12px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--quiet);border-bottom:1px solid var(--line);display:flex;justify-content:space-between}
+.lane .cards{padding:8px;overflow:auto}
+.bug{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px;cursor:pointer}
+.bug:hover{border-color:var(--line2)}.bug .t{font-weight:600;font-size:13px}.bug .s{font-size:12px;color:var(--quiet)}
+.drawer{position:fixed;top:0;right:0;width:min(520px,95vw);height:100%;background:var(--panel);border-left:1px solid var(--line2);
+  transform:translateX(100%);transition:transform .2s;z-index:10;display:flex;flex-direction:column}
+.drawer.on{transform:none}.drawer header{border-bottom:1px solid var(--line)}.drawer .body{padding:14px 18px;overflow:auto;font-size:13px}
+.tl{border-left:2px solid var(--line2);margin-left:6px;padding-left:14px}.tl div{margin:0 0 10px}
+/* results */
+.results{max-width:1100px;margin:0 auto;padding:24px 22px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}.stat b{display:block;font-size:30px}.stat span{color:var(--quiet);font-size:13px}
+/* how */
+.how{max-width:1000px;margin:0 auto;padding:24px 22px 40px}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0 24px}
+.flow div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;border-top:3px solid var(--line2)}
+.flow strong{display:block;margin-bottom:4px}.flow span{color:var(--quiet);font-size:13px}
+@media(max-width:1000px){.grid2,.choice,.flow,.stats{grid-template-columns:1fr}.live{grid-template-columns:1fr;height:auto}.kanban{grid-template-columns:1fr}}
+</style></head><body>
+
+<header>
+  <div><div class="brand">AutoQA <span>war room</span></div><div class="tag">Test · Trace · Fix — automatically</div></div>
+  <div class="status"><span class="think" id="think"><i></i><span id="thinktxt"></span></span>
+    <span class="pill" id="phase">ready</span><span class="tag" id="clock"></span></div>
+</header>
+<nav class="tabs" id="tabs">
+  <button data-v="start" class="on"><b>1</b>Start</button>
+  <button data-v="live"><b>2</b>Live</button>
+  <button data-v="bugs"><b>3</b>Bugs<span class="badge" id="bugbadge"></span></button>
+  <button data-v="results"><b>4</b>Results</button>
+  <button data-v="how"><b>?</b>How it works</button>
+</nav>
+<div class="stepper" id="stepper"></div>
+
+<main>
+<!-- 1 START -->
+<section class="view on" id="v-start"><div class="start">
+  <h1>Start a test run</h1><p class="lead">Fill in the four boxes, then press Start. You can watch everything live in the next tab.</p>
+  <div class="grid2">
+    <div class="card"><h2><b>1</b>What do you want to test?</h2><p class="help">Your own app gets bugs found <em>and</em> fixed. Any website only gets bugs found, because its code is private.</p>
+      <div class="choice">
+        <div class="opt on" data-mode="app"><strong>My app</strong><span>Find + trace + fix (needs the app's code)</span></div>
+        <div class="opt" data-mode="url"><strong>A website URL</strong><span>Find and report only</span></div>
+      </div>
+      <div id="appbox"><select id="target"></select></div>
+      <div id="urlbox" style="display:none"><input type="text" id="url" placeholder="https://site-you-own.com">
+        <label class="check"><input type="checkbox" id="perm"> I own this site or have written permission to test it.</label></div>
+    </div>
+    <div class="card"><h2><b>2</b>Anything specific? <span class="tag">(optional)</span></h2><p class="help">Describe a problem in plain words. The Planner turns it into a test plan.</p>
+      <textarea id="report" placeholder="e.g. checkout feels broken on mobile sometimes"></textarea>
+      <div class="chips"><button class="chip" data-ex="checkout feels broken on mobile sometimes">checkout on mobile</button>
+        <button class="chip" data-ex="signing up fails with some emails">sign-up fails</button>
+        <button class="chip" data-ex="search crashes with special characters">search crashes</button></div>
+    </div>
+    <div class="card"><h2><b>3</b>Behind a login? <span class="tag">(optional)</span></h2><p class="help">Log in once yourself with <code>python -m autoqa login &lt;url&gt;</code>. It saves <code>auth.json</code>; type that name here.</p>
+      <input type="text" id="auth" placeholder="auth.json">
+    </div>
+    <div class="card"><h2><b>4</b>Which brain?</h2><p class="help">Offline runs the demo without a key. AI uses your keys from <code>autoqa_keys.py</code> or <code>.env</code>.</p>
+      <div class="choice">
+        <div class="opt" data-brain="offline"><strong>Offline demo</strong><span>Fixed rules, no key needed</span></div>
+        <div class="opt" data-brain="ai"><strong>AI model</strong><span>The model makes every decision</span></div>
+      </div>
+      <div id="aibox"><select id="provider"><option value="gemini">Gemini</option><option value="groq">Groq</option>
+        <option value="openai">OpenAI</option><option value="anthropic">Anthropic</option><option value="ollama">Ollama (local)</option></select>
+        <div class="keys" id="keys">Checking keys…</div>
+        <button class="btn" id="checkai">Test AI connection</button> <span id="checkout" class="tag"></span></div>
+    </div>
+  </div>
+  <div class="go"><button class="big" id="start">Start run</button><span id="msg"></span></div>
+</div></section>
+
+<!-- 2 LIVE -->
+<section class="view" id="v-live"><div class="live">
+  <div class="col"><h3>Explorer's browser<em>what it sees right now</em></h3>
+    <div class="browser"><div class="frame"><div class="barr"><i></i><i></i><i></i></div><img id="shot" alt=""></div><div class="now" id="current">Waiting for a run…</div></div>
+    <div class="cov"><div class="covl"><span>Server code reached (coverage)</span><span id="covpct">-</span></div><div class="covbar"><div id="covfill"></div></div></div>
+    <div class="mini"><div><b id="m-actions">0</b><span>browser actions</span></div><div><b id="m-found">0</b><span>bugs found</span></div>
+      <div><b id="m-fixed">0</b><span>fixed &amp; verified</span></div><div><b id="m-fixing">0</b><span>being fixed</span></div>
+      <div><b id="m-rejected">0</b><span>wrong ideas ruled out</span></div><div><b id="m-time">0s</b><span>elapsed</span></div></div>
+  </div>
+  <div class="col"><h3>Agent feed<em>every thought, action and result</em></h3>
+    <div class="filters" id="filters">
+      <button data-f="all" class="on">All</button><button data-f="Explorer">Explorer</button><button data-f="Detective">Detective</button>
+      <button data-f="FixAgent">Fix agent</button><button data-f="Verifier">Verifier</button><button data-f="Hunter">Hunter</button>
+      <button data-f="bad">Problems only</button><button data-f="nothoughts">Hide thoughts</button></div>
+    <div class="feed" id="feed"><div class="empty">The agents' steps will appear here.</div></div>
+  </div>
+  <div class="col"><h3>Fix agent's hypotheses<em>guesses and how they were tested</em></h3>
+    <div style="overflow:auto;flex:1" id="hyps"><div class="empty">When the Fix agent starts, each guess appears here as testing, confirmed or rejected.</div></div>
+  </div>
+</div></section>
+
+<!-- 3 BUGS -->
+<section class="view" id="v-bugs"><div class="kanban" id="kanban"></div></section>
+
+<!-- 4 RESULTS -->
+<section class="view" id="v-results"><div class="results" id="resultsbox">
+  <h1>Results</h1><p class="lead">The summary appears here when a run finishes.</p></div></section>
+
+<!-- HOW -->
+<section class="view" id="v-how"><div class="how">
+  <h1>How AutoQA works</h1><p class="lead">A team of AI agents, each with one job, passing work to each other — like a real QA team.</p>
+  <div class="flow">
+    <div style="border-top-color:var(--cyan)"><strong>1 · Planner</strong><span>Turns a vague complaint into a test plan (optional).</span></div>
+    <div style="border-top-color:var(--cyan)"><strong>2 · Explorer</strong><span>Uses the site in a real browser, aims at untested code, tries tricky inputs. Every click gets an ID.</span></div>
+    <div style="border-top-color:var(--purple)"><strong>3 · Log Detective</strong><span>Finds that ID in the server log and follows the error to the exact file and line.</span></div>
+    <div style="border-top-color:var(--amber)"><strong>4 · Fix agent</strong><span>Makes a guess, tests it by running code, writes a test and a fix.</span></div>
+    <div style="border-top-color:var(--green)"><strong>5 · Verifier</strong><span>Accepts a fix only if: the test fails on old code, all tests pass after, replay no longer breaks.</span></div>
+    <div style="border-top-color:var(--blue)"><strong>6 · Pattern Hunter</strong><span>Looks for the same mistake in code no page links to. Every suspect must be proven first.</span></div>
+    <div style="border-top-color:#fff"><strong>7 · Re-test</strong><span>Tests the fixed app again from scratch. Anything new is fixed too.</span></div>
+    <div style="border-top-color:#fff"><strong>8 · Report</strong><span>Full report, optional git branch + pull request, Slack/n8n alert.</span></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h2>Reading the Live tab</h2><p class="help" style="margin:0">
+      <b>Left:</b> the browser the Explorer is driving, the coverage bar, and the counters.<br>
+      <b>Middle:</b> the feed. <i>Italic</i> lines are thoughts, → are actions, ← are results, red lines are problems. Use the buttons to filter by agent.<br>
+      <b>Right:</b> the Fix agent's guesses: amber = testing, green = confirmed, red = rejected.</p></div>
+    <div class="card"><h2>Safety rules</h2><p class="help" style="margin:0">
+      Works on a copy: your code changes only with <code>--apply</code>, on its own branch.<br>
+      Scanning a website needs your permission tick. CAPTCHAs are skipped, never solved.<br>
+      It never presses delete, pay or log-out buttons, and never sees your password.</p></div>
+  </div>
+</div></section>
+</main>
+
+<div class="drawer" id="drawer"><header><b id="dtitle"></b><button class="btn" style="margin-left:auto" onclick="closeDrawer()">Close</button></header><div class="body" id="dbody"></div></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+let since = 0, runId = null, filter = "all", hideThoughts = false, mode = "app", brain = "offline", lastShot = null, selected = null, control = false;
+const perBug = {}; let rejected = 0;
+
+/* tabs */
+function show(v){ document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  document.querySelectorAll(".view").forEach(x => x.classList.toggle("on", x.id === "v-" + v)); }
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => show(b.dataset.v));
+
+/* stepper */
+const STEPS = [["plan","Plan"],["exploring","Explore"],["tracing","Trace"],["fixing","Fix"],["hunting","Hunt"],["re-testing","Re-test"],["done","Report"]];
+function renderStepper(phase){
+  const idx = {starting:0, exploring:1, tracing:2, fixing:3, verifying:3, hunting:4, "re-testing":5, done:6}[phase];
+  $("stepper").innerHTML = STEPS.map(([k, label], i) => {
+    const cls = idx === undefined ? "" : i < idx || phase === "done" ? "done" : i === idx ? "now" : "";
+    return `${i ? '<span class="bar"></span>' : ""}<span class="step ${cls}"><span class="dot">${cls === "done" ? "✓" : i + 1}</span>${label}</span>`;
+  }).join("");
+}
+renderStepper("idle");
+
+/* start form */
+document.querySelectorAll("[data-mode]").forEach(o => o.onclick = () => { mode = o.dataset.mode;
+  document.querySelectorAll("[data-mode]").forEach(x => x.classList.toggle("on", x === o));
+  $("appbox").style.display = mode === "app" ? "" : "none"; $("urlbox").style.display = mode === "url" ? "" : "none"; });
+function setBrain(b){ brain = b; document.querySelectorAll("[data-brain]").forEach(x => x.classList.toggle("on", x.dataset.brain === b));
+  $("aibox").style.display = b === "ai" ? "" : "none"; }
+document.querySelectorAll("[data-brain]").forEach(o => o.onclick = () => setBrain(o.dataset.brain));
+document.querySelectorAll("[data-ex]").forEach(c => c.onclick = () => $("report").value = c.dataset.ex);
+setBrain("offline");
+
+fetch("/control").then(r => r.json()).then(c => {
+  control = c.control;
+  if (!control){ $("start").disabled = true; $("msg").textContent = "This page is showing a single run (started from the terminal)."; show("live"); return; }
+  const ts = c.targets.length ? c.targets : ["demo_app"];
+  $("target").innerHTML = ts.map(t => `<option value="${esc(t)}">${esc(t.split(/[\\/]/).pop())} — ${esc(t)}</option>`).join("");
+  if (c.keys.length){
+    setBrain("ai"); if (c.keys.includes(c.provider)) $("provider").value = c.provider;
+    $("keys").innerHTML = `<span class="ok">✓ Keys found:</span> ${c.keys.join(", ")}` + (c.fallback ? ` · fallback: <b>${esc(c.fallback)}</b>` : "");
+  } else $("keys").innerHTML = `<span class="bad">No AI keys found.</span> Paste them into <code>autoqa_keys.py</code> and restart, or use Offline.`;
+});
+
+$("checkai").onclick = async () => {
+  $("checkai").disabled = true; $("checkout").textContent = "Sending a tiny test request…";
+  const r = await (await fetch("/check-ai", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({provider:$("provider").value})})).json();
+  $("checkai").disabled = false;
+  if (r.error){ $("checkout").innerHTML = `<span class="bad">${esc(r.error)}</span>`; return; }
+  $("checkout").innerHTML = r.results.map(x => x.ok ? `<span class="ok">✓ ${esc(x.model)} answered in ${x.seconds}s</span>`
+                                                   : `<span class="bad">✗ ${esc(x.model)}: ${esc(x.error)}</span>`).join("<br>");
+};
+
+$("start").onclick = async () => {
+  $("start").disabled = true; $("msg").textContent = "Starting…";
+  const body = {mode, target:$("target").value, url:$("url").value, permission:$("perm").checked, auth:$("auth").value,
+                report:$("report").value, offline: brain === "offline", provider:$("provider").value};
+  const j = await (await fetch("/start", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body)})).json();
+  if (j.error){ $("msg").innerHTML = `<span class="bad">${esc(j.error)}</span>`; $("start").disabled = false; return; }
+  $("msg").textContent = "Running — switch to the Live tab."; show("live");
+};
+
+/* feed */
+function visible(ev){ if (filter === "bad") return ev.level === "bad"; if (hideThoughts && ev.kind === "thought") return false;
+  return filter === "all" || filter === "nothoughts" || ev.agent === filter || (filter === "Explorer" && ["Planner","Sweep"].includes(ev.agent)); }
+document.querySelectorAll("#filters button").forEach(b => b.onclick = () => {
+  if (b.dataset.f === "nothoughts"){ hideThoughts = !hideThoughts; b.classList.toggle("on", hideThoughts); }
+  else { filter = b.dataset.f; document.querySelectorAll("#filters button").forEach(x => x.dataset.f !== "nothoughts" && x.classList.toggle("on", x === b)); }
+  redrawFeed(); });
+const allEvents = [];
+function evHtml(ev){ const pre = {action:"→ ", observation:"← "}[ev.kind] || "";
+  return `<div class="ev ${ev.level === "bad" ? "badline" : ""}"><span class="who w-${esc(ev.agent)}">${esc(ev.agent === "FixAgent" ? "Fix agent" : ev.agent)}</span><span class="msg k-${ev.kind}">${pre}${esc(ev.message)}</span></div>`; }
+function redrawFeed(){ const f = $("feed"); f.innerHTML = allEvents.filter(visible).slice(-800).map(evHtml).join("") || '<div class="empty">Nothing here yet.</div>'; f.scrollTop = f.scrollHeight; }
+function addEvent(ev){
+  if (ev.kind === "bug" || !ev.agent) return;
+  allEvents.push(ev); if (allEvents.length > 4000) allEvents.shift();
+  if (visible(ev)){ const f = $("feed"), stick = f.scrollTop + f.clientHeight >= f.scrollHeight - 40;
+    if (f.querySelector(".empty")) f.innerHTML = ""; f.insertAdjacentHTML("beforeend", evHtml(ev)); if (stick) f.scrollTop = f.scrollHeight; }
+  if (ev.kind === "hypothesis" && ev.agent === "FixAgent"){
+    const h = $("hyps"); if (h.querySelector(".empty")) h.innerHTML = "";
+    const cls = /REJECTED/.test(ev.message) ? "rej" : /CONFIRMED/.test(ev.message) ? "conf" : "";
+    if (cls === "rej") rejected++;
+    h.insertAdjacentHTML("beforeend", `<div class="hyp ${cls}"><small>${esc(ev.bug || "")}</small>${esc(ev.message)}</div>`); h.scrollTop = h.scrollHeight; }
+  if (ev.bug) (perBug[ev.bug] = perBug[ev.bug] || []).push(ev);
+  const m = /\[request ([\w-]+)\]/.exec(ev.message || ""); if (m) lastShot = m[1];
+}
+
+/* bugs */
+const LANES = [["Found & traced", ["found","traced","suspected"]], ["Being fixed", ["fixing","verifying"]], ["Fixed & verified", ["fixed"]],
+               ["Needs a human / reported", ["not_fixed","reported","not_a_bug"]], ["Solved by another fix", ["already_fixed"]]];
+function renderBugs(bugs){
+  const ids = Object.keys(bugs).sort((a, b) => +a.split("-")[1] - +b.split("-")[1]);
+  $("kanban").innerHTML = LANES.map(([name, sts]) => { const list = ids.filter(i => sts.includes(bugs[i].status));
+    return `<div class="lane"><h4>${name}<span>${list.length}</span></h4><div class="cards">${list.map(i => { const b = bugs[i];
+      return `<div class="bug" onclick="openBug('${i}')"><div class="t">${esc(i)} · ${esc(b.title || "")}</div><div class="s">${esc(b.where || "")}${b.found_by ? " · found by " + esc(b.found_by) : ""}</div></div>`; }).join("") || '<div class="empty">—</div>'}</div></div>`; }).join("");
+  const n = ids.filter(i => !["not_a_bug","already_fixed"].includes(bugs[i].status)).length;
+  $("bugbadge").style.display = n ? "inline" : "none"; $("bugbadge").textContent = n;
+  $("m-found").textContent = n; $("m-fixed").textContent = ids.filter(i => bugs[i].status === "fixed").length;
+  $("m-fixing").textContent = ids.filter(i => ["fixing","verifying"].includes(bugs[i].status)).length;
+  window._bugs = bugs; if (selected) openBug(selected, true);
+}
+function openBug(id, refresh){
+  selected = id; const b = (window._bugs || {})[id] || {};
+  $("dtitle").textContent = `${id} · ${b.title || ""}`;
+  const evs = (perBug[id] || []).map(e => `<div class="${e.level === "bad" ? "bad" : ""}">${e.kind === "verdict" ? "<b>Verifier:</b> " : e.kind === "hypothesis" ? "<b>Guess:</b> " : ""}${esc(e.message)}</div>`).join("");
+  $("dbody").innerHTML = `<p><b>Status:</b> ${esc((b.status || "").replace("_", " "))}<br><b>Where:</b> ${esc(b.where || "—")}<br><b>Found by:</b> ${esc(b.found_by || "—")}</p>
+    <h4>What happened to this bug</h4><div class="tl">${evs || '<div class="empty">No fix activity yet (or this was found in find-only mode).</div>'}</div>
+    <p class="tag">The full story (screenshot, server log, code, patch and test) is in the report.</p>`;
+  if (!refresh) $("drawer").classList.add("on");
+}
+function closeDrawer(){ $("drawer").classList.remove("on"); selected = null; }
+
+/* results */
+function renderResults(s){
+  if (!s) return;
+  const stat = (v, l) => `<div class="stat"><b>${esc(v ?? "-")}</b><span>${esc(l)}</span></div>`;
+  $("resultsbox").innerHTML = `<h1>Results · ${esc(s.target)}</h1><p class="lead">Brain: ${esc(s.mode)} · ${esc(s.actions)} browser actions · ${esc(s.seconds)}s</p>
+    <div class="stats">${stat(s.bugs_found, "bugs found")}${stat(s.fixed, "fixed and verified")}${stat(s.bugs_after_fix, "left after re-test")}
+    ${stat(s.coverage != null ? s.coverage + "%" : "-", "code coverage reached")}${stat(s.found_by_hunt, "found by pattern hunting")}
+    ${stat(s.found_by_retest, "found by re-testing")}${stat(s.rejected_hypotheses, "wrong guesses ruled out")}${stat(s.rejected_submissions, "bad fixes blocked by the Verifier")}</div>
+    <p><a class="big" style="text-decoration:none;display:inline-block" href="/report" target="_blank">Open the full report →</a></p>
+    <p class="tag">The report shows every bug's whole chain: screenshot → request ID → server log → line of code → fix → test → Verifier checks.</p>`;
+}
+
+/* polling */
+function newRun(){ allEvents.length = 0; $("feed").innerHTML = ""; $("hyps").innerHTML = ""; rejected = 0; lastShot = null;
+  for (const k in perBug) delete perBug[k]; closeDrawer(); }
+async function poll(){
+  try {
+    const evs = await (await fetch("/events?since=" + since)).json();
+    for (const ev of evs){ if ("next" in ev) since = ev.next; else addEvent(ev); }
+    const s = await (await fetch("/state")).json();
+    if (s.run && s.run !== runId){ if (runId !== null) newRun(); runId = s.run; }
+    const ph = s.phase || "ready", busy = !["idle","done","failed","ready"].includes(ph);
+    $("phase").textContent = ph === "idle" ? "ready" : ph; $("phase").className = "pill " + (busy ? "run" : ph === "done" ? "done" : ph === "failed" ? "fail" : "");
+    renderStepper(ph);
+    if (control){ $("start").disabled = busy; if (ph === "done") $("msg").innerHTML = 'Finished. See the <a href="#" onclick="show(\'results\');return false">Results</a> tab.';
+      if (ph === "failed") $("msg").innerHTML = '<span class="bad">The run failed — see the Live tab feed.</span>'; }
+    $("m-actions").textContent = s.actions || 0; $("m-rejected").textContent = rejected;
+    $("current").textContent = s.current_action || (busy ? "Starting…" : "Waiting for a run…");
+    if (s.coverage != null){ $("covpct").textContent = s.coverage + "%"; $("covfill").style.width = s.coverage + "%"; }
+    renderBugs(s.bugs || {});
+    const secs = s.summary ? s.summary.seconds : null; $("m-time").textContent = (secs ?? (busy && s.now ? Math.round(s.now) : 0)) + "s";
+    $("clock").textContent = busy ? (s.target || "") : "";
+    if (s.waiting){ $("think").style.display = "inline-block";
+      $("thinktxt").textContent = `AI is thinking · ${s.waiting.model} · ${Math.max(0, Math.round(s.now - s.waiting.since))}s` + (s.waiting.attempt > 1 ? " (retry)" : ""); }
+    else $("think").style.display = "none";
+    if (ph === "done") renderResults(s.summary);
+    const r = await fetch("/live.png", {method:"HEAD"});
+    $("shot").src = r.status === 200 ? "/live.png?" + Date.now() : (lastShot ? "/screens/" + lastShot + ".png" : "");
+  } catch (e) {}
+}
+setInterval(poll, 900); poll();
+</script></body></html>

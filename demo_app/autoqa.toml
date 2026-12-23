@@ -1,0 +1,6 @@
+# How AutoQA runs this app. {port} and {log_file} are filled in by AutoQA.
+name = "TechMart demo shop"
+start = "python -m shop.app --port {port}"
+env = { SHOP_LOG_FILE = "{log_file}" }
+test = "python -m pytest -q -p no:cacheprovider"
+source_dirs = ["shop"]

@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block body %}
+<h1>TechMart</h1>{% if user %}<p>Signed in as {{ user }}</p>{% endif %}
+{% for p in products %}<div class="card"><a href="/product/{{ p.id }}">{{ p.name }}</a> — Rs {{ p.price }}</div>{% endfor %}
+{% endblock %}
