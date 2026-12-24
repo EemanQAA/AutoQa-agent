@@ -16,8 +16,6 @@ A team of AI agents that does QA on a web app by itself. It tests the app in a r
 | **Verifier** | The independent skeptic. It accepts a fix only if (1) the new test **fails** on the old code, (2) all tests pass after the patch, and (3) replaying the original browser steps no longer fails. Rejections go back to the Fix agent. |
 | **Pattern Hunter** | Remembers each bug pattern and searches unreached code for the same mistake. Every suspect must fail a test before it can be fixed. |
 
-Team split and presentation notes: **[TEAM.md](TEAM.md)**.
-
 ## Quick start (no API key)
 
 ```bash
@@ -85,10 +83,10 @@ Alerts: set `SLACK_WEBHOOK_URL` and/or `AUTOQA_WEBHOOK_URL`. For a nightly run w
 ## Layout
 
 ```
-autoqa/core/      agent loop (LLMBrain / ScriptedBrain), LLM wrapper, events, app runner + coverage   (shared)
-autoqa/testing/   Explorer agent, browser session, planner, coverage view, sweep                      (Person 1)
-autoqa/fixing/    Detective, Fix agent, Verifier, pattern memory + hunter, single-shot baseline      (Person 2)
-autoqa/warroom/   pipeline, CLI, live dashboard, report, evaluation, alerts, git/PR, black-box scan   (Person 3)
+autoqa/core/      agent loop (LLMBrain / ScriptedBrain), LLM wrapper, events, app runner + coverage
+autoqa/testing/   Explorer agent, browser session, planner, coverage view, sweep
+autoqa/fixing/    Detective, Fix agent, Verifier, pattern memory + hunter, single-shot baseline
+autoqa/warroom/   pipeline, CLI, live dashboard, report, evaluation, alerts, git/PR, black-box scan
 demo_app/         TechMart with 20 planted bugs, answer key, ground-truth tests
 demo_spa/         TechMart Lite: single-page app (JSON API, no <form> tags, login wall, CAPTCHA form)
 integrations/     n8n workflow
